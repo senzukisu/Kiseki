@@ -1,0 +1,49 @@
+name: Release
+
+# Push a tag like v0.2.0 and this builds kiseki.exe and publishes a release.
+# The app's updater looks for exactly these two files, don't rename them.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Tag must match Cargo.toml version
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
+          if ("v$version" -ne "${{ github.ref_name }}") {
+            throw "Tag ${{ github.ref_name }} doesn't match Cargo.toml version $version"
+          }
+
+      - run: cargo test --release
+      - run: cargo build --release
+
+      - name: Prepare files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item target/release/kiseki.exe dist/kiseki.exe
+          $hash = (Get-FileHash dist/kiseki.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  kiseki.exe" | Out-File -Encoding ascii -NoNewline dist/kiseki.exe.sha256
+
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = "docs/release-notes/${{ github.ref_name }}.md"
+          if (Test-Path $notes) {
+            gh release create "${{ github.ref_name }}" dist/kiseki.exe dist/kiseki.exe.sha256 --title "Kiseki ${{ github.ref_name }}" --notes-file $notes
+          } else {
+            gh release create "${{ github.ref_name }}" dist/kiseki.exe dist/kiseki.exe.sha256 --title "Kiseki ${{ github.ref_name }}" --generate-notes
+          }
