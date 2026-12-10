@@ -874,6 +874,11 @@ impl App {
             ui.label(RichText::new(t.about_how).color(TEXT));
             ui.add_space(10.0);
             ui.hyperlink_to("github.com/senzukisu/Kiseki", REPO_URL);
+            ui.label(
+                RichText::new("© 2026 Senzuki · Apache-2.0")
+                    .size(11.5)
+                    .color(MUTED),
+            );
         });
         card(ui, |ui| {
             ui.label(RichText::new(t.about_risk).color(WARN).size(12.5));

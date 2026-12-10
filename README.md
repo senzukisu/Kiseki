@@ -112,4 +112,9 @@ and publishes the release. Running copies of Kiseki pick it up on their own.
 
 [SnapHook](https://github.com/avoidmemories/SnapHook) for the idea.
 
-License: [MIT](LICENSE).
+## License
+
+[Apache 2.0](LICENSE). Use it, copy it, fork it, change it, ship your own
+build — that's all fine, commercial use included. The one thing I ask for
+(and the license requires) is credit: keep the [NOTICE](NOTICE) file and
+mention **Senzuki** with a link to this repo in your README or About screen.
