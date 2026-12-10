@@ -108,6 +108,10 @@ Releases are cut from tags: bump `version` in `Cargo.toml`, then
 `git tag v0.2.0 && git push --tags`. GitHub Actions builds the exe, hashes it
 and publishes the release. Running copies of Kiseki pick it up on their own.
 
+Each release has a name. Put it on the first line of
+`docs/release-notes/v0.2.0.md` as `# Name` and the release will be called
+"Kiseki v0.2.0 — Name".
+
 ## License
 
 [Apache 2.0](LICENSE). Use it, copy it, fork it, change it, ship your own

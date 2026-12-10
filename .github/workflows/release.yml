@@ -41,9 +41,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $notes = "docs/release-notes/${{ github.ref_name }}.md"
+          # Every release gets a name: the first line of its notes file,
+          # written as "# Name", becomes "Kiseki v0.2.0 — Name".
+          $tag = "${{ github.ref_name }}"
+          $notes = "docs/release-notes/$tag.md"
+          $title = "Kiseki $tag"
+          $files = @("dist/kiseki.exe", "dist/kiseki.exe.sha256")
           if (Test-Path $notes) {
-            gh release create "${{ github.ref_name }}" dist/kiseki.exe dist/kiseki.exe.sha256 --title "Kiseki ${{ github.ref_name }}" --notes-file $notes
+            $lines = Get-Content $notes -Encoding utf8
+            if ($lines.Count -gt 0 -and $lines[0] -match '^#\s+(.+)$') {
+              $title = "Kiseki $tag — $($Matches[1].Trim())"
+              $lines = $lines | Select-Object -Skip 1
+            }
+            $body = "dist/notes.md"
+            ($lines -join "`n").Trim() | Out-File -Encoding utf8 $body
+            gh release create $tag @files --title $title --notes-file $body
           } else {
-            gh release create "${{ github.ref_name }}" dist/kiseki.exe dist/kiseki.exe.sha256 --title "Kiseki ${{ github.ref_name }}" --generate-notes
+            gh release create $tag @files --title $title --generate-notes
           }
