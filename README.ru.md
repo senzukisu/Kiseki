@@ -107,10 +107,6 @@ cargo build --release   # target\release\kiseki.exe
 `git tag v0.2.0 && git push --tags`. GitHub Actions соберёт exe, посчитает
 хэш и опубликует релиз. Программа у пользователей подхватит его сама.
 
-## Спасибо
-
-[SnapHook](https://github.com/avoidmemories/SnapHook) — за идею.
-
 ## Лицензия
 
 [Apache 2.0](LICENSE). Пользуйтесь, копируйте, делайте форки, меняйте код и
